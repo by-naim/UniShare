@@ -53,7 +53,7 @@ Prerequisites:
 - Git and two terminal windows.
 
 ```bash
-git clone https://github.com/naimNB/UniShare.git
+git clone https://github.com/by-naim/UniShare.git
 cd UniShare
 python3.12 -m venv .venv
 source .venv/bin/activate
