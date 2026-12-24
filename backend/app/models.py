@@ -114,6 +114,7 @@ class Submission(Base):
     mime_type = Column(String(100), nullable=False, default="application/pdf", server_default="application/pdf")
     file_size = Column(Integer, nullable=False)
     contributor_name = Column(String(100), nullable=True)
+    user_id = Column(Integer, ForeignKey("users.id", ondelete="SET NULL", name="fk_submissions_user"), nullable=True, index=True)
     status = Column(String(20), nullable=False, default="pending", server_default="pending", index=True)  # pending, approved, rejected
     rejection_reason = Column(String(500), nullable=True)
     created_at = Column(DateTime(timezone=True), default=utc_now, server_default=func.now(), nullable=False, index=True)

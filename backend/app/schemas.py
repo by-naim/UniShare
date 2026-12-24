@@ -149,3 +149,10 @@ class SubmissionRead(BaseModel):
     category: Optional[CategorySummary] = None
 
     model_config = ConfigDict(from_attributes=True)
+
+
+class PaginatedSubmissions(BaseModel):
+    items: List[SubmissionRead]
+    total: int
+    offset: int
+    limit: int

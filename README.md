@@ -12,12 +12,14 @@ manage the library directly through an authenticated web dashboard.
 | Public library | Browse courses by semester, search/filter resources, preview and download documents |
 | Authentication | Student registration, login, logout and expiring sessions |
 | Administration | Create, read, update and delete resource records; upload or replace PDFs |
-| Contributions | Permission-based PDF submissions stored privately for maintainer review |
+| Contributions | Permission-based PDF submissions, private review queue, approval/rejection with reasons |
+| Student workspace | Own signed-in submission history and review status |
 | Database | Relational metadata, accounts, sessions, courses, categories and submissions |
 
 Public browsing does not require an account. Students cannot modify public
 resource records. Administrator access must be explicitly granted by a
-maintainer after registration.
+maintainer after registration. Signed-in submissions are linked to the current account;
+guest submissions are still supported but cannot later be claimed.
 
 ## Interface preview
 
@@ -33,6 +35,10 @@ Screenshots from the local demonstration database (not live student data).
 </table>
 
 [Registration](docs/screenshots/register.png) · [Add resource form](docs/screenshots/admin-add.png)
+
+![Admin moderation queue](docs/screenshots/admin-moderation.png)
+
+[Student submission history](docs/screenshots/my-submissions.png) · [Mobile history](docs/screenshots/my-submissions-mobile.png)
 
 ## Technology stack
 
@@ -98,6 +104,16 @@ the local backend. API documentation is at
 4. Use **Add resource**, **View**, **Edit** and **Delete**. Upload PDF files
    of up to 10 MiB; editing metadata does not require replacing the document.
 5. Verify the changes through the public library.
+6. Open **Review student submissions** to download pending PDFs privately, approve
+   and publish them, or reject with a reason.
+
+### Student submission history
+
+Sign in as a student, open **Contribute**, complete the form and consent
+checkbox, and upload a PDF. Open **My submissions** to see pending, approved
+or rejected status, including rejection reasons. Students can see only their
+own account-linked submissions. Browsing the library and guest contribution
+remain available without an account.
 
 Use `demote` instead of `promote` to revoke administration rights. There is
 no default password and registration cannot grant admin rights.
@@ -109,7 +125,11 @@ no default password and registration cannot grant admin rights.
 | GET | `/api/health`, `/api/courses`, `/api/categories` | Public |
 | GET | `/api/resources`, `/api/resources/{id}` | Public |
 | GET | `/api/resources/{id}/preview`, `/download` (same prefix) | Public |
-| POST | `/api/submissions` | Public, moderated |
+| POST | `/api/submissions` | Public, moderated; optionally authenticated |
+| GET | `/api/submissions/mine` | Signed in, own records only |
+| GET | `/api/admin/submissions` | Administrator |
+| GET | `/api/admin/submissions/{id}/document` | Administrator, pending PDF only |
+| POST | `/api/admin/submissions/{id}/review` | Administrator |
 | POST | `/api/auth/register`, `/api/auth/login` | Public |
 | GET | `/api/auth/me` | Signed in |
 | POST | `/api/auth/logout` | Signed in |
@@ -129,11 +149,11 @@ responses do not expose internal storage paths.
   Back up the database and both storage directories together.
 - Set `DATABASE_PATH`, `DATABASE_URL`, `STORAGE_DIR`, `SUBMISSIONS_DIR`
   and `CORS_ORIGINS` as appropriate. Never commit database files or credentials.
-- SQLite creates missing tables at startup without removing existing data.
+- SQLite creates missing tables and adds the nullable submission owner at startup without removing existing data.
   Existing PostgreSQL deployments should apply `alembic upgrade head` before
   running the updated backend.
 - Use `python -m backend.scripts.review_submissions --help` for the existing
-  private moderation queue; `python -m backend.scripts.seed --help` for local
+  alternative local moderation workflow; `python -m backend.scripts.seed --help` for local
   imports. Only upload materials you have permission to share.
 - The classroom demo is intended for a single local worker. A public
   deployment requires HTTPS, appropriate CORS, resource quotas, stronger
@@ -152,6 +172,8 @@ npm run build
 For a classroom demonstration, register and sign in, grant an account admin access,
 add a sample PDF, view it in the library, edit it, then delete it.
 Also demonstrate that a student account cannot perform administrative actions.
+Submit two PDFs from a student account, approve one and reject the other as an
+admin, then verify both statuses through the student account.
 
 ## Project layout
 

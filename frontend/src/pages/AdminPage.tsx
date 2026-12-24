@@ -81,6 +81,7 @@ export function AdminPage() {
         <div><p className="text-xs uppercase tracking-widest font-semibold text-forest">Administration / Resource library</p><h1 className="text-3xl sm:text-4xl font-bold mt-2 tracking-tight">Manage resources</h1><p className="text-ink-muted mt-2">Create, view, edit and delete academic documents.</p></div>
         <button type="button" className={buttonClass} disabled={busy || loading || !courses.length || !categories.length} onClick={() => { setEditing('new'); setDeleting(null); setError(''); setNotice(''); }}><Plus size={18}/> Add resource</button>
       </div>
+      <div className="mt-4"><Link to="/admin/submissions" className="inline-flex items-center gap-2 rounded-md border border-warm-border bg-white px-4 py-2 text-sm font-semibold text-forest">Review student submissions →</Link></div>
       <div className="mt-7 grid grid-cols-1 sm:grid-cols-3 gap-3">
         {[['Resources', total], ['Courses', courses.length], ['Categories', categories.length]].map(([label, value]) => <div key={label} className="border border-warm-border rounded-xl bg-white p-5"><p className="text-sm text-ink-muted">{label}{label === 'Resources' && search ? ' (filtered)' : ''}</p><p className="text-3xl font-bold mt-1 text-forest">{loading ? "—" : value}</p></div>)}
       </div>

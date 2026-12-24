@@ -13,6 +13,7 @@ erDiagram
     COURSE ||--o{ SUBMISSION : receives
     CATEGORY ||--o{ SUBMISSION : classifies
     USER ||--o{ AUTH_SESSION : authenticates
+    USER o|--o{ SUBMISSION : contributes
     COURSE {
         int id PK
         string code UK
@@ -51,6 +52,7 @@ erDiagram
         string mime_type
         int file_size
         string contributor_name
+        int user_id FK
         string status
         string rejection_reason
         datetime created_at
@@ -76,9 +78,11 @@ erDiagram
   expire after eight hours; only SHA-256 digests are stored.
 - The user role controls access to administration routes; registration always
   creates a student. The maintainer grants admin access from a trusted terminal.
-- Public submissions retain optional contributor names rather than user IDs for
-  compatibility with open, account-free contribution. There is no invented
-  author-to-resource foreign key. A submission is staged privately until reviewed.
+- A submission optionally references its signed-in user via nullable user_id
+  (ON DELETE SET NULL); guest and legacy submissions retain no owner.
+  Account history is private. No direct resource owner foreign key is needed.
+  Pending PDFs are staged privately; approval publishes a resource and rejection
+  saves a reason.
 - Resource file paths are internal; public responses omit them. New administrator
   uploads validate PDF structure and have a 10 MiB limit. Deletes remove the record
   and clean the stored file only when no other resource references it.

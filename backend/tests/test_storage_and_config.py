@@ -169,7 +169,7 @@ def test_alembic_metadata_matches_models():
     cfg = Config("alembic.ini")
     script_dir = ScriptDirectory.from_config(cfg)
     head_rev = script_dir.get_current_head()
-    assert head_rev == "0002_user_sessions"
+    assert head_rev == "0003_submission_owner"
 
     tables = target_metadata.tables
     assert "courses" in tables

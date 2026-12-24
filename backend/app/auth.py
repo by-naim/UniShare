@@ -4,7 +4,7 @@ import hmac
 import secrets
 import time
 
-from fastapi import Depends, HTTPException
+from fastapi import Depends, HTTPException, Request
 from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 from sqlalchemy import select
 from sqlalchemy.orm import Session
@@ -62,3 +62,16 @@ def require_admin(user: User = Depends(current_user)) -> User:
     if user.role != "admin":
         raise HTTPException(403, "Administrator access is required.")
     return user
+
+
+def optional_user(
+    request: Request,
+    credentials: HTTPAuthorizationCredentials | None = Depends(bearer),
+    db: Session = Depends(get_db),
+) -> User | None:
+    """Guests may contribute; a presented bearer token must be valid."""
+    if credentials is None:
+        if request.headers.get("Authorization") is not None:
+            raise HTTPException(401, "Please sign in.")
+        return None
+    return current_session(credentials, db).user
