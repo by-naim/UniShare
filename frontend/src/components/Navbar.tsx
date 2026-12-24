@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { useAuth } from '../auth/context';
 import { Link, NavLink, useNavigate, useLocation } from 'react-router-dom';
 import {
   GraduationCap,
@@ -15,6 +16,13 @@ export function Navbar() {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [quickQuery, setQuickQuery] = useState('');
   const navigate = useNavigate();
+  const { user, logout } = useAuth();
+  const [logoutError, setLogoutError] = useState('');
+  async function signOut() {
+    setLogoutError('');
+    try { await logout(); setMobileMenuOpen(false); navigate('/'); }
+    catch { setLogoutError('Could not sign out. Please try again.'); }
+  }
   const location = useLocation();
   const isHomePage = location.pathname === '/';
 
@@ -72,7 +80,7 @@ export function Navbar() {
           {!isHomePage && (
             <form
               onSubmit={handleQuickSearch}
-              className="hidden md:flex flex-1 max-w-xs lg:max-w-md mx-2 relative items-center"
+              className="hidden xl:flex flex-1 max-w-xs lg:max-w-md mx-2 relative items-center"
             >
               <label htmlFor="navbar-search" className="sr-only">
                 Quick search resources
@@ -90,7 +98,7 @@ export function Navbar() {
           )}
 
           {/* Desktop Navigation */}
-          <nav className="hidden md:flex items-center gap-1" aria-label="Main Navigation">
+          <nav className="hidden lg:flex items-center gap-1" aria-label="Main Navigation">
             <NavLink to="/" end className={navLinkClass}>
               Home
             </NavLink>
@@ -110,10 +118,14 @@ export function Navbar() {
               <Info className="w-4 h-4" />
               About
             </NavLink>
+            {user ? <>
+              {user.role === 'admin' && <NavLink to="/admin" className={navLinkClass}>Admin</NavLink>}
+              <button type="button" onClick={signOut} className="text-sm text-white px-2 py-2 hover:bg-white/10 rounded">Sign out</button>
+            </> : <NavLink to="/login" className={navLinkClass}>Sign in</NavLink>}
           </nav>
 
           {/* Mobile menu button */}
-          <div className="flex md:hidden items-center gap-2">
+          <div className="flex lg:hidden items-center gap-2">
             <button
               type="button"
               onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
@@ -133,7 +145,7 @@ export function Navbar() {
 
       {/* Mobile menu dropdown */}
       {mobileMenuOpen && (
-        <div className="md:hidden border-b border-[#103831] bg-[#164A41] px-4 pt-2 pb-5 space-y-3">
+        <div className="lg:hidden border-b border-[#103831] bg-[#164A41] px-4 pt-2 pb-5 space-y-3">
           {!isHomePage && (
             <form onSubmit={handleQuickSearch} className="relative mt-2">
               <Search className="absolute left-3 top-2.5 w-4 h-4 text-[#CBDAD0]" />
@@ -187,9 +199,14 @@ export function Navbar() {
               <Info className="w-4 h-4 text-[#CBDAD0]" />
               About UniShare
             </NavLink>
+            {user ? <>
+              {user.role === 'admin' && <NavLink to="/admin" className={mobileNavLinkClass} onClick={() => setMobileMenuOpen(false)}>Admin dashboard</NavLink>}
+              <button type="button" onClick={signOut} className="text-left text-white px-3 py-2 rounded hover:bg-white/10">Sign out</button>
+            </> : <NavLink to="/login" className={mobileNavLinkClass} onClick={() => setMobileMenuOpen(false)}>Sign in / Register</NavLink>}
           </nav>
         </div>
       )}
+      {logoutError && <p role="alert" className="text-sm bg-red-50 text-red-800 p-2">{logoutError}</p>}
     </header>
   );
 }

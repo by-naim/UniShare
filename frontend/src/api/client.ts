@@ -1,5 +1,7 @@
 import type {
   Category,
+  User,
+  LoginResponse,
   Course,
   CourseDetail,
   HealthResponse,
@@ -62,7 +64,35 @@ async function request<T>(endpoint: string, options?: RequestInit): Promise<T> {
   }
 }
 
+const bearer = (token: string) => ({ Authorization: `Bearer ${token}` });
+
 export const api = {
+  register(name: string, email: string, password: string) {
+    return request<User>('/api/auth/register', {
+      method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ name, email, password }),
+    });
+  },
+  login(email: string, password: string) {
+    return request<LoginResponse>('/api/auth/login', {
+      method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ email, password }),
+    });
+  },
+  me(token: string, signal?: AbortSignal) {
+    return request<User>('/api/auth/me', { headers: bearer(token), signal });
+  },
+  logout(token: string) {
+    return request<{message: string}>('/api/auth/logout', { method: 'POST', headers: bearer(token) });
+  },
+  saveResource(token: string, form: FormData, id?: number) {
+    return request<Resource>(`/api/admin/resources${id === undefined ? '' : '/' + id}`, {
+      method: id === undefined ? 'POST' : 'PUT', headers: bearer(token), body: form,
+    });
+  },
+  deleteResource(token: string, id: number) {
+    return request<{message: string}>(`/api/admin/resources/${id}`, { method: 'DELETE', headers: bearer(token) });
+  },
   /**
    * Health status check
    */

@@ -1,68 +1,62 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1160" height="740" viewBox="0 0 1160 740" role="img" aria-labelledby="title desc">
-  <title id="title">UniShare implemented database schema</title>
-  <desc id="desc">Course and Category each have zero or many Resources. Every Resource requires one Course and one Category. There is no user or administrator entity.</desc>
-  <defs>
-    <style>
-      .heading{font:700 28px system-ui,sans-serif;fill:#0f172a}
-      .sub{font:16px system-ui,sans-serif;fill:#475569}
-      .table{fill:white;stroke:#cbd5e1;stroke-width:2}
-      .band{fill:#1e40af}
-      .name{font:700 20px system-ui,sans-serif;fill:white}
-      .field{font:16px ui-monospace,monospace;fill:#0f172a}
-      .note{font:14px system-ui,sans-serif;fill:#475569}
-      .relation{stroke:#1d4ed8;stroke-width:2.5;fill:none}
-      .label{font:600 15px system-ui,sans-serif;fill:#1e40af}
-    </style>
-  </defs>
-  <rect width="1160" height="740" fill="#f8fafc"/>
-  <text x="32" y="46" class="heading">UniShare · implemented database schema</text>
-  <text x="32" y="76" class="sub">Course · Category · Resource — public browsing with local content management</text>
-
-  <rect x="32" y="114" width="370" height="252" rx="10" class="table"/>
-  <path d="M42 114H392Q402 114 402 124V164H32V124Q32 114 42 114" class="band"/>
-  <text x="52" y="146" class="name">COURSE</text>
-  <text x="52" y="194" class="field">id              integer  PK</text>
-  <text x="52" y="226" class="field">code            string   UK</text>
-  <text x="52" y="258" class="field">name            string</text>
-  <text x="52" y="290" class="field">semester        integer</text>
-  <text x="52" y="322" class="field">description     text     ?</text>
-
-  <rect x="32" y="414" width="370" height="188" rx="10" class="table"/>
-  <path d="M42 414H392Q402 414 402 424V464H32V424Q32 414 42 414" class="band"/>
-  <text x="52" y="446" class="name">CATEGORY</text>
-  <text x="52" y="494" class="field">id              integer  PK</text>
-  <text x="52" y="526" class="field">name            string   UK</text>
-  <text x="52" y="558" class="field">description     text     ?</text>
-
-  <rect x="640" y="114" width="488" height="488" rx="10" class="table"/>
-  <path d="M650 114H1118Q1128 114 1128 124V164H640V124Q640 114 650 114" class="band"/>
-  <text x="660" y="146" class="name">RESOURCE</text>
-  <text x="660" y="194" class="field">id                   integer   PK</text>
-  <text x="660" y="226" class="field">title                string</text>
-  <text x="660" y="258" class="field">description          text      ?</text>
-  <text x="660" y="290" class="field">course_id            integer   FK</text>
-  <text x="660" y="322" class="field">category_id          integer   FK</text>
-  <text x="660" y="354" class="field">file_path            string</text>
-  <text x="660" y="386" class="field">original_filename    string</text>
-  <text x="660" y="418" class="field">mime_type            string</text>
-  <text x="660" y="450" class="field">file_size            integer   ?</text>
-  <text x="660" y="482" class="field">created_at           datetime</text>
-  <text x="660" y="514" class="field">download_count       integer</text>
-  <text x="660" y="566" class="note">Each resource has one required course and category.</text>
-
-  <path d="M402 244H640" class="relation"/>
-  <path d="M416 234V254M422 234V254M624 244L640 234M624 244L640 254" class="relation"/>
-  <circle cx="613" cy="244" r="5" fill="#f8fafc" stroke="#1d4ed8" stroke-width="2"/>
-  <text x="472" y="226" class="label">contains</text>
-  <text x="457" y="271" class="note">one → zero or many</text>
-
-  <path d="M402 506H640" class="relation"/>
-  <path d="M416 496V516M422 496V516M624 506L640 496M624 506L640 516" class="relation"/>
-  <circle cx="613" cy="506" r="5" fill="#f8fafc" stroke="#1d4ed8" stroke-width="2"/>
-  <text x="471" y="488" class="label">classifies</text>
-  <text x="457" y="533" class="note">one → zero or many</text>
-
-  <text x="32" y="652" class="note">PK: primary key     FK: foreign key     UK: unique key     ?: nullable     file_size is measured in bytes</text>
-  <text x="32" y="680" class="note">Resource counts are calculated. The internal file path is omitted from public API responses.</text>
-  <text x="32" y="708" class="note">Source: backend/app/models.py · Relationship deletion-policy details: docs/er-diagram.md</text>
-</svg>
+<svg xmlns="http://www.w3.org/2000/svg" width="1330" height="980" viewBox="0 0 1330 980" role="img" aria-labelledby="title desc">
+<title id="title">UniShare relational database design</title><desc id="desc">Six implemented tables: courses, categories, resources, submissions, users, and authentication sessions with one-to-many foreign key relationships.</desc>
+<rect width="1330" height="980" fill="#f6f4ef"/>
+<g font-family="Arial, sans-serif" fill="#1d2933">
+<text x="35" y="42" font-size="28" font-weight="700">UniShare · Entity Relationship Diagram</text>
+<text x="35" y="72" font-size="16" fill="#566775">Academic resource library and secure account management • PK = primary key, FK = foreign key, UQ = unique</text>
+<path d="M375 168 H475" stroke="#205c52" stroke-width="2.5" fill="none"/><text x="383" y="160" font-size="14" fill="#164a41">1</text><text x="449" y="160" font-size="14" fill="#164a41">0..*</text>
+<path d="M375 219 H410 V540 H475" stroke="#205c52" stroke-width="2.5" fill="none"/><text x="383" y="211" font-size="14" fill="#164a41">1</text><text x="449" y="532" font-size="14" fill="#164a41">0..*</text>
+<path d="M375 445 H435 V270 H475" stroke="#205c52" stroke-width="2.5" fill="none"/><text x="383" y="437" font-size="14" fill="#164a41">1</text><text x="449" y="262" font-size="14" fill="#164a41">0..*</text>
+<path d="M375 493 H445 V590 H475" stroke="#205c52" stroke-width="2.5" fill="none"/><text x="383" y="485" font-size="14" fill="#164a41">1</text><text x="449" y="582" font-size="14" fill="#164a41">0..*</text>
+<path d="M1120 298 V405" stroke="#205c52" stroke-width="2.5" fill="none"/><text x="1102" y="320" font-size="14" fill="#164a41">1</text><text x="1125" y="393" font-size="14" fill="#164a41">0..*</text>
+<rect x="35" y="105" width="340" height="231" rx="9" fill="white" stroke="#cbdad0" stroke-width="2"/><rect x="35" y="105" width="340" height="39" rx="8" fill="#164a41"/><text x="51" y="131" fill="white" font-size="17" font-weight="700">COURSES</text>
+<text x="51" y="166" font-size="15">PK id</text>
+<text x="51" y="192" font-size="15">UQ code</text>
+<text x="51" y="218" font-size="15">name</text>
+<text x="51" y="244" font-size="15">semester</text>
+<text x="51" y="270" font-size="15">credits</text>
+<text x="51" y="296" font-size="15">display_order</text>
+<text x="51" y="322" font-size="15">description</text>
+<rect x="35" y="390" width="340" height="127" rx="9" fill="white" stroke="#cbdad0" stroke-width="2"/><rect x="35" y="390" width="340" height="39" rx="8" fill="#164a41"/><text x="51" y="416" fill="white" font-size="17" font-weight="700">CATEGORIES</text>
+<text x="51" y="451" font-size="15">PK id</text>
+<text x="51" y="477" font-size="15">UQ name</text>
+<text x="51" y="503" font-size="15">description</text>
+<rect x="475" y="105" width="375" height="335" rx="9" fill="white" stroke="#cbdad0" stroke-width="2"/><rect x="475" y="105" width="375" height="39" rx="8" fill="#164a41"/><text x="491" y="131" fill="white" font-size="17" font-weight="700">RESOURCES</text>
+<text x="491" y="166" font-size="15">PK id</text>
+<text x="491" y="192" font-size="15">title</text>
+<text x="491" y="218" font-size="15">description</text>
+<text x="491" y="244" font-size="15">FK course_id → courses.id</text>
+<text x="491" y="270" font-size="15">FK category_id → categories.id</text>
+<text x="491" y="296" font-size="15">file_path</text>
+<text x="491" y="322" font-size="15">original_filename</text>
+<text x="491" y="348" font-size="15">mime_type</text>
+<text x="491" y="374" font-size="15">file_size</text>
+<text x="491" y="400" font-size="15">created_at</text>
+<text x="491" y="426" font-size="15">download_count</text>
+<rect x="475" y="480" width="375" height="413" rx="9" fill="white" stroke="#cbdad0" stroke-width="2"/><rect x="475" y="480" width="375" height="39" rx="8" fill="#164a41"/><text x="491" y="506" fill="white" font-size="17" font-weight="700">SUBMISSIONS</text>
+<text x="491" y="541" font-size="15">PK id</text>
+<text x="491" y="567" font-size="15">title</text>
+<text x="491" y="593" font-size="15">description</text>
+<text x="491" y="619" font-size="15">FK course_id → courses.id</text>
+<text x="491" y="645" font-size="15">FK category_id → categories.id</text>
+<text x="491" y="671" font-size="15">file_path</text>
+<text x="491" y="697" font-size="15">original_filename</text>
+<text x="491" y="723" font-size="15">mime_type</text>
+<text x="491" y="749" font-size="15">file_size</text>
+<text x="491" y="775" font-size="15">contributor_name</text>
+<text x="491" y="801" font-size="15">status</text>
+<text x="491" y="827" font-size="15">rejection_reason</text>
+<text x="491" y="853" font-size="15">created_at</text>
+<text x="491" y="879" font-size="15">reviewed_at</text>
+<rect x="950" y="105" width="340" height="205" rx="9" fill="white" stroke="#cbdad0" stroke-width="2"/><rect x="950" y="105" width="340" height="39" rx="8" fill="#164a41"/><text x="966" y="131" fill="white" font-size="17" font-weight="700">USERS</text>
+<text x="966" y="166" font-size="15">PK id</text>
+<text x="966" y="192" font-size="15">UQ email</text>
+<text x="966" y="218" font-size="15">name</text>
+<text x="966" y="244" font-size="15">password_hash</text>
+<text x="966" y="270" font-size="15">role (student / admin)</text>
+<text x="966" y="296" font-size="15">created_at</text>
+<rect x="950" y="405" width="340" height="127" rx="9" fill="white" stroke="#cbdad0" stroke-width="2"/><rect x="950" y="405" width="340" height="39" rx="8" fill="#164a41"/><text x="966" y="431" fill="white" font-size="17" font-weight="700">AUTH_SESSIONS</text>
+<text x="966" y="466" font-size="15">PK token_hash</text>
+<text x="966" y="492" font-size="15">FK user_id → users.id</text>
+<text x="966" y="518" font-size="15">expires_at (UTC epoch)</text>
+<text x="35" y="951" font-size="15" fill="#566775">Public resources and submissions are distinct; authorization is enforced by the user role, not a fictional resource-owner relationship.</text></g></svg>

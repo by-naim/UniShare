@@ -92,3 +92,15 @@ export interface SubmissionCreateResponse {
   status: string;
   message: string;
 }
+
+export interface User {
+  id: number;
+  name: string;
+  email: string;
+  role: 'student' | 'admin';
+}
+
+export interface LoginResponse {
+  token: string;
+  user: User;
+}

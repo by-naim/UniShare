@@ -131,3 +131,27 @@ class Submission(Base):
 
     def __repr__(self) -> str:
         return f"<Submission(id={self.id}, title='{self.title}', status='{self.status}')>"
+
+
+class User(Base):
+    """Registered student account; administrator privileges are granted locally."""
+    __tablename__ = "users"
+
+    id = Column(Integer, primary_key=True, autoincrement=True)
+    email = Column(String(254), unique=True, nullable=False, index=True)
+    name = Column(String(100), nullable=False)
+    password_hash = Column(String(255), nullable=False)
+    role = Column(String(20), nullable=False, default="student", server_default="student")
+    created_at = Column(DateTime(timezone=True), default=utc_now, server_default=func.now(), nullable=False)
+
+    __table_args__ = (CheckConstraint("role IN ('student', 'admin')", name="ck_users_role"),)
+
+
+class AuthSession(Base):
+    """Revocable opaque sessions. Only a token digest is stored."""
+    __tablename__ = "auth_sessions"
+
+    token_hash = Column(String(64), primary_key=True)
+    user_id = Column(Integer, ForeignKey("users.id", ondelete="CASCADE"), nullable=False, index=True)
+    expires_at = Column(Integer, nullable=False, index=True)
+    user = relationship("User")
