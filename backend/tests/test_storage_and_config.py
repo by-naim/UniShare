@@ -159,7 +159,7 @@ def test_get_storage_backend_factory(tmp_path, monkeypatch):
 
 
 def test_alembic_metadata_matches_models():
-    """Verify that Alembic target_metadata contains all 4 core tables and matching columns."""
+    """Verify that Alembic target_metadata contains all six implemented tables and matching columns."""
     from alembic.config import Config
     from alembic.script import ScriptDirectory
     from backend.alembic.env import target_metadata
@@ -169,13 +169,14 @@ def test_alembic_metadata_matches_models():
     cfg = Config("alembic.ini")
     script_dir = ScriptDirectory.from_config(cfg)
     head_rev = script_dir.get_current_head()
-    assert head_rev == "0001_initial_schema"
+    assert head_rev == "0003_submission_owner"
 
     tables = target_metadata.tables
     assert "courses" in tables
     assert "categories" in tables
     assert "resources" in tables
     assert "submissions" in tables
+    assert {"users", "auth_sessions"} <= set(tables)
 
 
     # Check Course columns and server defaults
@@ -221,6 +222,7 @@ def test_alembic_upgrade_and_downgrade_on_disposable_db(tmp_path):
     assert "categories" in tables
     assert "resources" in tables
     assert "submissions" in tables
+    assert {"users", "auth_sessions"} <= set(tables)
     assert "alembic_version" in tables
 
     # 2. Downgrade to base

@@ -3,7 +3,7 @@ from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 from backend.app.config import CORS_ORIGINS
 from backend.app.database import init_db
-from backend.app.routers import categories, courses, health, resources, submissions
+from backend.app.routers import auth, categories, courses, health, resources, submissions, admin, moderation
 
 
 @asynccontextmanager
@@ -27,12 +27,15 @@ app.add_middleware(
     CORSMiddleware,
     allow_origins=CORS_ORIGINS,
     allow_credentials=True,
-    allow_methods=["GET", "HEAD", "OPTIONS", "POST"],
+    allow_methods=["GET", "HEAD", "OPTIONS", "POST", "PUT", "DELETE"],
     allow_headers=["*"],
 )
 
 # Register API Routers under /api
 app.include_router(health.router, prefix="/api")
+app.include_router(auth.router, prefix="/api")
+app.include_router(admin.router, prefix="/api")
+app.include_router(moderation.router, prefix="/api")
 app.include_router(courses.router, prefix="/api")
 app.include_router(categories.router, prefix="/api")
 app.include_router(resources.router, prefix="/api")
@@ -47,5 +50,5 @@ def root_info():
         "version": "1.0.0",
         "docs": "/docs",
         "health": "/api/health",
-        "description": "University Resource Sharing Platform — Read-Only Public API",
+        "description": "University Resource Sharing Platform — Public library and authenticated administration",
     }

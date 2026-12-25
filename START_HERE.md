@@ -126,8 +126,19 @@ Navigate to **`http://localhost:5173`**
 - Agree to the academic integrity acknowledgment and submit.
 - The note is securely staged in `backend/storage/submissions/` pending review.
 
-### E. Maintainer Review CLI
-In your terminal, inspect and approve pending submissions:
+### E. Student history and maintainer review
+Register and sign in to track your own submissions under **My submissions**.
+The library is still open to guests. For moderation, promote an existing
+account in the trusted local terminal:
+
+```bash
+python -m backend.scripts.manage_users promote your-email@example.com
+```
+
+Sign in again, open **Admin → Review student submissions**, download the
+pending PDF, and approve or reject it. Approved submissions appear in the
+library; signed-in students can see rejection reasons. The CLI below remains
+available as an alternative:
 ```bash
 # List all pending submissions
 python backend/scripts/review_submissions.py list

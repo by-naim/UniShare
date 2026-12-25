@@ -92,3 +92,36 @@ export interface SubmissionCreateResponse {
   status: string;
   message: string;
 }
+
+export interface User {
+  id: number;
+  name: string;
+  email: string;
+  role: 'student' | 'admin';
+}
+
+export interface LoginResponse {
+  token: string;
+  user: User;
+}
+
+
+export interface Submission {
+  id: number;
+  title: string;
+  description: string | null;
+  course: CourseSummary | null;
+  category: CategorySummary | null;
+  original_filename: string;
+  contributor_name: string | null;
+  status: 'pending' | 'approved' | 'rejected';
+  rejection_reason: string | null;
+  created_at: string;
+  reviewed_at: string | null;
+}
+export interface PaginatedSubmissions {
+  items: Submission[];
+  total: number;
+  offset: number;
+  limit: number;
+}

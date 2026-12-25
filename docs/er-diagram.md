@@ -1,45 +1,93 @@
-# Implemented database schema
+# Database design
 
-This diagram represents `backend/app/models.py`: three tables, no accounts or administrator table. The current visual is [er-diagram.svg](er-diagram.svg). The original [er_diagram.jpeg](er_diagram.jpeg) remains unchanged as a **legacy design artifact**, not the current implementation.
+UniShare stores resource metadata, moderation records, accounts and revocable
+sessions in a relational database. SQLite is the local demonstration database;
+PostgreSQL migrations are available through Alembic.
+
+![Implemented entity relationships](er-diagram.svg)
 
 ```mermaid
 erDiagram
     COURSE ||--o{ RESOURCE : contains
     CATEGORY ||--o{ RESOURCE : classifies
-
+    COURSE ||--o{ SUBMISSION : receives
+    CATEGORY ||--o{ SUBMISSION : classifies
+    USER ||--o{ AUTH_SESSION : authenticates
+    USER o|--o{ SUBMISSION : contributes
     COURSE {
-        integer id PK
+        int id PK
         string code UK
         string name
-        integer semester
-        text description "nullable"
+        int semester
+        float credits
+        int display_order
+        text description
     }
     CATEGORY {
-        integer id PK
+        int id PK
         string name UK
-        text description "nullable"
+        text description
     }
     RESOURCE {
-        integer id PK
+        int id PK
         string title
-        text description "nullable"
-        integer course_id FK
-        integer category_id FK
+        text description
+        int course_id FK
+        int category_id FK
         string file_path
         string original_filename
         string mime_type
-        integer file_size "nullable; bytes"
+        int file_size
         datetime created_at
-        integer download_count
+        int download_count
+    }
+    SUBMISSION {
+        int id PK
+        string title
+        text description
+        int course_id FK
+        int category_id FK
+        string file_path
+        string original_filename
+        string mime_type
+        int file_size
+        string contributor_name
+        int user_id FK
+        string status
+        string rejection_reason
+        datetime created_at
+        datetime reviewed_at
+    }
+    USER {
+        int id PK
+        string email UK
+        string name
+        string password_hash
+        string role
+        datetime created_at
+    }
+    AUTH_SESSION {
+        string token_hash PK
+        int user_id FK
+        int expires_at
     }
 ```
 
-- Every resource requires one course and one category; either parent may have zero or more resources.
-- `Course.code` and `Category.name` are unique. IDs are integer primary keys.
-- `Resource.file_path` is internal storage metadata; API resource schemas do not expose it. `original_filename` is used for preview/download filenames.
-- SQLite foreign keys are enabled on database connections. The course foreign key declares `ON DELETE CASCADE`; the category foreign key declares `ON DELETE RESTRICT`.
-- Both ORM relationships currently configure `delete-orphan` cascades. Consequently, deleting a category through the ORM can remove its resources before the database restriction applies. There is no public delete route. Changing this behavior is a separate remaining data-management improvement.
-- Resource counts are calculated from related records rather than stored on Course or Category. Download counts represent initiated download responses.
-- `(course_id, title)` identifies re-imports in the local CLI; it is not a database uniqueness constraint. Run imports sequentially.
-
-Keep the Mermaid source, SVG, and model changes consistent when evolving the schema.
+- One course / category can have many resources and submissions.
+- One registered user can have many sessions. Session tokens are revocable and
+  expire after eight hours; only SHA-256 digests are stored.
+- The user role controls access to administration routes; registration always
+  creates a student. The maintainer grants admin access from a trusted terminal.
+- A submission optionally references its signed-in user via nullable user_id
+  (ON DELETE SET NULL); guest and legacy submissions retain no owner.
+  Account history is private. No direct resource owner foreign key is needed.
+  Pending PDFs are staged privately; approval publishes a resource and rejection
+  saves a reason.
+- Resource file paths are internal; public responses omit them. New administrator
+  uploads validate PDF structure and have a 10 MiB limit. Deletes remove the record
+  and clean the stored file only when no other resource references it.
+- SQLite foreign keys are enabled. Course deletion cascades at the database
+  level; category deletion is restricted by foreign keys. Course/category
+  deletion is intentionally not exposed through the admin resource UI.
+- Download counts count initiated responses, not unique users.
+- The legacy JPEG is retained as a historical design artifact, not the current schema.

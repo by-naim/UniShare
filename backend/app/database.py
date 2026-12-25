@@ -85,6 +85,13 @@ def migrate_db() -> None:
                 conn.execute(text("ALTER TABLE courses ADD COLUMN display_order INTEGER NOT NULL DEFAULT 0"))
 
 
+    if "submissions" in inspector.get_table_names():
+        columns = [col["name"] for col in inspector.get_columns("submissions")]
+        with engine.begin() as conn:
+            if "user_id" not in columns:
+                conn.execute(text("ALTER TABLE submissions ADD COLUMN user_id INTEGER CONSTRAINT fk_submissions_user REFERENCES users(id) ON DELETE SET NULL"))
+            conn.execute(text("CREATE INDEX IF NOT EXISTS ix_submissions_user_id ON submissions (user_id)"))
+
 
 def init_db() -> None:
     """Create all tables defined in models and run schema migrations."""

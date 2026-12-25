@@ -67,6 +67,8 @@ def test_env(tmp_path, monkeypatch):
     monkeypatch.setattr(res_router, "STORAGE_DIR", test_storage)
     monkeypatch.setattr(sub_router, "SUBMISSIONS_DIR", test_submissions)
     sub_router._client_timestamps.clear()
+    from backend.app.routers.auth import _attempts
+    _attempts.clear()
     monkeypatch.setattr(review_script, "STORAGE_DIR", test_storage)
     monkeypatch.setattr(review_script, "SUBMISSIONS_DIR", test_submissions)
     monkeypatch.setattr(review_script, "SessionLocal", TestingSessionLocal)

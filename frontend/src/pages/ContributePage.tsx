@@ -9,6 +9,7 @@ import {
   X,
   Loader2,
 } from 'lucide-react';
+import { useAuth } from '../auth/context';
 import { api, ApiError } from '../api/client';
 import type { Course, Category, SubmissionCreateResponse } from '../types/api';
 import { getSemesterLabel } from '../utils/formatters';
@@ -16,6 +17,7 @@ import { getSemesterLabel } from '../utils/formatters';
 const MAX_FILE_SIZE_BYTES = 10 * 1024 * 1024; // 10 MB
 
 export function ContributePage() {
+  const { user, token, loading: authLoading } = useAuth();
   const [searchParams] = useSearchParams();
   const preselectedCourseId = searchParams.get('course_id');
 
@@ -190,7 +192,7 @@ export function ContributePage() {
         formData.append('contributor_name', contributorName.trim());
       }
 
-      const res = await api.submitResource(formData);
+      const res = await api.submitResource(formData, undefined, token);
       setSuccessData(res);
     } catch (err) {
       if (err instanceof ApiError) {
@@ -244,6 +246,11 @@ export function ContributePage() {
 
   return (
     <div className="max-w-3xl mx-auto px-4 sm:px-6 py-10 sm:py-14 space-y-8">
+      <aside className="rounded-xl border border-warm-border bg-white p-4 text-sm text-ink-muted">
+        {authLoading ? 'Checking your account…' : user ?
+          <>Signed in. This submission will appear in <Link className="font-semibold text-forest underline" to="/my-submissions">My submissions</Link>.</> :
+          <>You can submit as a guest, or <Link className="font-semibold text-forest underline" to="/login">sign in</Link> first to track review status. Guest submissions cannot be linked to an account later.</>}
+      </aside>
       {/* Header */}
       <div className="text-center space-y-3">
         <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#E5EEE8] text-[#164A41] text-xs font-semibold border border-[#CBDAD0]">
@@ -540,7 +547,7 @@ export function ContributePage() {
           <div className="pt-4 border-t border-[#DDE3DC] flex items-center justify-end gap-3">
             <button
               type="submit"
-              disabled={submitting}
+              disabled={submitting || authLoading}
               className="w-full sm:w-auto px-6 py-3 rounded-lg bg-[#C26B3D] hover:bg-[#A5552D] text-white font-bold text-sm shadow-xs transition-colors inline-flex items-center justify-center gap-2 disabled:opacity-60 disabled:cursor-not-allowed"
             >
               {submitting ? (

@@ -1,5 +1,7 @@
 import type {
   Category,
+  User,
+  LoginResponse,
   Course,
   CourseDetail,
   HealthResponse,
@@ -7,6 +9,8 @@ import type {
   Resource,
   ResourceQueryParams,
   SubmissionCreateResponse,
+  Submission,
+  PaginatedSubmissions,
 } from '../types/api';
 import { formatApiError } from '../utils/apiErrors';
 
@@ -62,7 +66,54 @@ async function request<T>(endpoint: string, options?: RequestInit): Promise<T> {
   }
 }
 
+const bearer = (token: string) => ({ Authorization: `Bearer ${token}` });
+
 export const api = {
+  register(name: string, email: string, password: string) {
+    return request<User>('/api/auth/register', {
+      method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ name, email, password }),
+    });
+  },
+  login(email: string, password: string) {
+    return request<LoginResponse>('/api/auth/login', {
+      method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ email, password }),
+    });
+  },
+  me(token: string, signal?: AbortSignal) {
+    return request<User>('/api/auth/me', { headers: bearer(token), signal });
+  },
+  logout(token: string) {
+    return request<{message: string}>('/api/auth/logout', { method: 'POST', headers: bearer(token) });
+  },
+  saveResource(token: string, form: FormData, id?: number) {
+    return request<Resource>(`/api/admin/resources${id === undefined ? '' : '/' + id}`, {
+      method: id === undefined ? 'POST' : 'PUT', headers: bearer(token), body: form,
+    });
+  },
+  deleteResource(token: string, id: number) {
+    return request<{message: string}>(`/api/admin/resources/${id}`, { method: 'DELETE', headers: bearer(token) });
+  },
+  getSubmissions(token: string, admin: boolean, status: string, offset: number, signal?: AbortSignal) {
+    const path = admin ? '/api/admin/submissions' : '/api/submissions/mine';
+    const params = new URLSearchParams({ offset: String(offset), limit: '25' });
+    if (admin) params.set('status', status);
+    return request<PaginatedSubmissions>(path + '?' + params, { headers: bearer(token), signal });
+  },
+  reviewSubmission(token: string, id: number, decision: 'approved' | 'rejected', reason: string) {
+    return request<Submission>(`/api/admin/submissions/${id}/review`, {
+      method: 'POST', headers: { ...bearer(token), 'Content-Type': 'application/json' },
+      body: JSON.stringify({ decision, reason: reason || null }),
+    });
+  },
+  async downloadStagedDocument(token: string, id: number) {
+    const response = await fetch(`${API_BASE}/api/admin/submissions/${id}/document`, {
+      headers: bearer(token), cache: 'no-store',
+    });
+    if (!response.ok) throw new ApiError(response.status, 'Unable to download the private submission.');
+    return response.blob();
+  },
   /**
    * Health status check
    */
@@ -151,10 +202,11 @@ export const api = {
   /**
    * Submit a student study resource for moderation
    */
-  async submitResource(formData: FormData, signal?: AbortSignal): Promise<SubmissionCreateResponse> {
+  async submitResource(formData: FormData, signal?: AbortSignal, token?: string | null): Promise<SubmissionCreateResponse> {
     return request<SubmissionCreateResponse>('/api/submissions', {
       method: 'POST',
       body: formData,
+      headers: token ? bearer(token) : undefined,
       signal,
     });
   },

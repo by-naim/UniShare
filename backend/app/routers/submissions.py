@@ -4,15 +4,17 @@ from collections import defaultdict
 from pathlib import Path
 from typing import Optional
 
-from fastapi import APIRouter, Depends, File, Form, HTTPException, Request, UploadFile, status
+from fastapi import APIRouter, Depends, File, Form, HTTPException, Request, Response, UploadFile, status
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
+from backend.app.auth import optional_user, current_user
 from backend.app.config import SUBMISSIONS_DIR
 from backend.app.database import get_db
-from backend.app.models import Category, Course, Resource, Submission
+from backend.app.models import Category, Course, Resource, Submission, User
 from backend.app.pdf_utils import MAX_UPLOAD_SIZE_BYTES, sanitize_filename, validate_pdf_content
-from backend.app.schemas import SubmissionCreateResponse
+from backend.app.schemas import SubmissionCreateResponse, PaginatedSubmissions
+from backend.app.moderation import list_submissions
 from backend.app.storage import get_storage_backend
 
 
@@ -76,6 +78,7 @@ async def create_submission(
     contributor_name: Optional[str] = Form(None, max_length=100, description="Optional contributor name or alias"),
     file: UploadFile = File(..., description="PDF document to submit"),
     db: Session = Depends(get_db),
+    user: User | None = Depends(optional_user),
 ):
     """
     Accepts a student study material submission, strictly validates the PDF structure,
@@ -109,6 +112,8 @@ async def create_submission(
 
     # 4. Check for duplicates (existing pending submission or already published resource)
     clean_title = title.strip()
+    if len(clean_title) < 3:
+        raise HTTPException(422, "Title must contain at least 3 characters.")
     existing_pending = db.scalar(
         select(Submission).where(
             Submission.course_id == course.id,
@@ -197,6 +202,7 @@ async def create_submission(
         mime_type="application/pdf",
         file_size=len(file_bytes),
         contributor_name=contributor_name.strip() if contributor_name else None,
+        user_id=user.id if user else None,
         status="pending",
     )
 
@@ -224,3 +230,15 @@ async def create_submission(
             f"{course.code} ({course.name}) once verified by maintainers."
         ),
     )
+
+
+@router.get("/mine", response_model=PaginatedSubmissions)
+def my_submissions(
+    response: Response,
+    offset: int = 0,
+    limit: int = 25,
+    user: User = Depends(current_user),
+    db: Session = Depends(get_db),
+):
+    response.headers["Cache-Control"] = "no-store"
+    return list_submissions(db, offset, limit, user_id=user.id)

@@ -108,103 +108,30 @@ def cmd_show(args):
 
 
 def cmd_approve(args):
-    """Approve a pending submission and promote it to an active Resource record."""
+    from backend.app.moderation import review
+    from fastapi import HTTPException
     db = SessionLocal()
     try:
-        sub = db.scalar(select(Submission).where(Submission.id == args.id))
-        if not sub:
-            print(f"Error: Submission with ID {args.id} not found.", file=sys.stderr)
-            return 1
-
-        if sub.status != "pending":
-            print(f"Error: Submission #{sub.id} is already marked as '{sub.status}'. Only 'pending' submissions can be approved.", file=sys.stderr)
-            return 1
-
-        storage = get_storage_backend()
-        if not storage.staged_file_exists(sub.file_path):
-            print(f"Error: Staged file '{sub.file_path}' does not exist in staging storage.", file=sys.stderr)
-            return 1
-
-        # Promote file to public storage via abstraction
-        try:
-            storage.promote_to_public(sub.file_path)
-        except Exception as exc:
-            print(f"Error: Failed to promote file to storage: {exc}", file=sys.stderr)
-            return 1
-
-        # Create active Resource record
-        resource = Resource(
-            title=sub.title,
-            description=sub.description,
-            course_id=sub.course_id,
-            category_id=sub.category_id,
-            file_path=sub.file_path,
-            original_filename=sub.original_filename,
-            mime_type=sub.mime_type,
-            file_size=sub.file_size,
-            created_at=utc_now(),
-            download_count=0,
-        )
-
-        sub.status = "approved"
-        sub.reviewed_at = utc_now()
-
-        try:
-            db.add(resource)
-            db.commit()
-            db.refresh(resource)
-        except Exception as exc:
-            db.rollback()
-            storage.delete_public_file(sub.file_path)
-            print(f"Error during approval transaction: {exc}", file=sys.stderr)
-            return 1
-
-        # NOTE: Original staged file in private storage is preserved for audit trail
-        course_code = sub.course.code if sub.course else f"Course #{sub.course_id}"
-        print(f"\n[APPROVED] Submission #{sub.id} approved successfully!")
-        print(f"Published as Resource ID: {resource.id}")
-        print(f"Title: '{resource.title}' under {course_code}")
-        print(f"Storage path: {storage.get_public_url(sub.file_path)}\n")
+        sub, resource = review(db, args.id, "approved")
+        print(f"[APPROVED] Submission #{sub.id}; published as Resource ID: {resource.id}")
         return 0
-    except Exception as exc:
-        db.rollback()
-        print(f"Error during approval process: {exc}", file=sys.stderr)
+    except HTTPException as exc:
+        print(f"Error: {exc.detail}", file=sys.stderr)
         return 1
     finally:
         db.close()
 
 
 def cmd_reject(args):
-    """Reject a pending submission and remove the staged file from disk."""
+    from backend.app.moderation import review
+    from fastapi import HTTPException
     db = SessionLocal()
     try:
-        sub = db.scalar(select(Submission).where(Submission.id == args.id))
-        if not sub:
-            print(f"Error: Submission with ID {args.id} not found.", file=sys.stderr)
-            return 1
-
-        if sub.status != "pending":
-            print(f"Error: Submission #{sub.id} is already '{sub.status}'.", file=sys.stderr)
-            return 1
-
-        reason = args.reason or "Does not meet academic submission quality guidelines."
-        sub.status = "rejected"
-        sub.rejection_reason = reason
-        sub.reviewed_at = utc_now()
-
-        # Remove staged file so it is never exposed publicly
-        storage = get_storage_backend()
-        storage.delete_staged_file(sub.file_path)
-
-        db.commit()
-        print(f"\n[REJECTED] Submission #{sub.id} has been rejected.")
-        print(f"Reason: '{reason}'")
-        print(f"Staged file safely removed: {sub.file_path}\n")
-
+        sub, _ = review(db, args.id, "rejected", args.reason)
+        print(f"[REJECTED] Submission #{sub.id}: {sub.rejection_reason}")
         return 0
-    except Exception as exc:
-        db.rollback()
-        print(f"Error during rejection transaction: {exc}", file=sys.stderr)
+    except HTTPException as exc:
+        print(f"Error: {exc.detail}", file=sys.stderr)
         return 1
     finally:
         db.close()
