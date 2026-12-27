@@ -190,3 +190,12 @@ UniShare/
 │   └── src/          # React pages, components and API client
 └── docs/             # Current ER diagram and schema notes
 ```
+
+## Developer
+
+**Md Naim Babu**
+
+B.Sc. in Computer Science and Engineering  
+Pundra University of Science & Technology, Bangladesh
+
+[GitHub](https://github.com/by-naim) · [LinkedIn](https://www.linkedin.com/in/md-naim-00a164381/)
