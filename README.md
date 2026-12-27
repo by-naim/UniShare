@@ -5,6 +5,8 @@ A dynamic Web Engineering project that helps university students find,
 preview, download and contribute organized academic resources. Maintainers
 manage the library directly through an authenticated web dashboard.
 
+**Live Demo (Frontend):** [UniShare](https://uni-share-orpin.vercel.app/)
+
 ## Features
 
 | Area | Functionality |
